@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FJ.SOFTWARE v3.4 - Business Premium</title>
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#2563eb">
+
+    <style>
+        :root { --primary: #10b981; --secondary: #2563eb; --danger: #ef4444; --warning: #f59e0b; --bg: #f1f5f9; --radius: 20px; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); margin: 0; padding: 10px; display: flex; flex-direction: column; align-items: center; -webkit-tap-highlight-color: transparent; }
+        
+        /* ESTILO DO LOGO E LOGIN */
+        .brand-logo-container { width: 100px; height: 100px; background: linear-gradient(135deg, #2563eb, #1e40af); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px auto; box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3); position: relative; }
+        .brand-logo-text { color: white; font-size: 48px; font-weight: 900; letter-spacing: -2px; }
+        .brand-logo-cofre { font-size: 16px; position: absolute; bottom: 10px; right: 10px; }
+
+        #loginScreen { background: white; padding: 45px 25px; border-radius: 28px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); width: 90%; max-width: 350px; text-align: center; margin-top: 50px; border-top: 8px solid var(--secondary); animation: slideUp 0.5s ease-out; }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        #mainApp { display: none; width: 100%; max-width: 450px; }
+        
+        .header { background: linear-gradient(135deg, #1e40af, #2563eb); color: white; padding: 25px; border-radius: 24px; margin-bottom: 20px; position: relative; box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.2); }
+        .card { background: white; padding: 20px; border-radius: 22px; box-shadow: 0 4px 10px rgba(0,0,0,0.03); margin-bottom: 15px; border: 1px solid #e2e8f0; }
+
+        input { width: 100%; padding: 16px; margin-bottom: 12px; border: 2px solid #e2e8f0; border-radius: 14px; box-sizing: border-box; font-size: 16px; outline: none; transition: 0.3s; }
+        input:focus { border-color: var(--secondary); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1); }
+        
+        button { width: 100%; padding: 16px; border: none; border-radius: 14px; font-weight: bold; cursor: pointer; font-size: 15px; transition: 0.2s; active { transform: scale(0.98); } }
+        .btn-primary { background: var(--secondary); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-wa { background: #25d366; color: white; font-size: 16px; }
+        .btn-archive { background: #f8fafc; color: var(--secondary); border: 2px solid var(--secondary); font-size: 12px; padding: 10px; }
+        
+        .product-item { background: white; padding: 18px; border-radius: 20px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #f1f5f9; transition: 0.2s; }
+        .product-item:active { background: #f8fafc; }
+
+        .log-box { font-size: 11px; max-height: 200px; overflow-y: auto; background: #fafafa; border-radius: 15px; padding: 10px; border: 1px solid #eee; }
+        .footer-brand { margin-top: 30px; text-align: center; color: #94a3b8; font-size: 12px; font-weight: 600; letter-spacing: 0.5px; }
+    </style>
+</head>
+<body>
+
+    <div id="loginScreen">
+        <div class="brand-logo-container">
+            <span class="brand-logo-text">FJ</span>
+            <span class="brand-logo-cofre">🔒</span>
+        </div>
+        <div style="font-size: 12px; color: var(--secondary); font-weight: 900; margin-bottom: 5px;">SISTEMA PROFISSIONAL</div>
+        <h1 style="margin:0; color:#1e293b; font-size:32px; letter-spacing:-1px;">FJ.SOFTWARE</h1>
+        <p style="color:#64748b; font-size:14px; margin-bottom:35px;">Business Management Moçambique</p>
+        
+        <input type="password" id="passInput" placeholder="Senha de Acesso">
+        <button class="btn-primary" onclick="autenticar()">ACEDER AO SISTEMA</button>
+        
+        <div class="footer-brand" style="margin-top:40px;">FJ Tech - Soluções Tecnológicas</div>
+    </div>
+
+    <div id="mainApp">
+        <div class="header">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span id="labelModo" style="font-size:10px; font-weight:800; text-transform:uppercase;">CONTROLO</span>
+                <button onclick="location.reload()" style="width:auto; padding:5px 12px; background:rgba(0,0,0,0.2); color:white; font-size:10px; border-radius:8px;">SAIR</button>
+            </div>
+            <h1 id="cashDisp" style="font-size:42px; margin:15px 0 5px 0;">0.00 MT</h1>
+            <p style="margin:0; font-size:12px; opacity:0.8;">CAIXA DO DIA (VENDAS)</p>
+        </div>
+
+        <div id="vendedorView" style="display:none;">
+            <div id="vendasLista"></div>
+            <button class="btn-wa" onclick="fecharTurno()">📱 GERAR RELATÓRIO & ZERAR</button>
+        </div>
+
+        <div id="patraoView" style="display:none;">
+            <div class="card">
+                <h3 style="margin:0 0 10px 0; color:var(--secondary);">ADMINISTRAÇÃO DE GESTÃO</h3>
+                <input type="text" id="pNome" placeholder="Nome do Produto">
+                <input type="number" id="pQtd" placeholder="Quantidade Comprada">
+                <input type="number" id="pPreco" placeholder="Preço de Venda (MT)">
+                <button class="btn-primary" onclick="addStock()">GRAVAR NO SISTEMA</button>
+                <button class="btn-danger" onclick="zerarCaixaPatrao()">❌ ZERAR CAIXA (Mandar p/ Arquivo)</button>
+            </div>
+
+            <div class="card">
+                <h3 style="margin:0 0 10px 0;">📦 STOCK ACTUAL</h3>
+                <div id="editLista"></div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin:0 0 10px 0;">📜 VENDAS DO DIA (Activo)</h3>
+                <div id="logsView" class="log-box"></div>
+            </div>
+
+            <div class="card" style="border: 2px solid var(--warning);">
+                <h3 style="margin:0 0 10px 0; color:var(--warning);">🗄️ ARQUIVO HISTÓRICO GERAL</h3>
+                <div id="archiveView" class="log-box" style="background:#fffbeb;"></div>
+                <button class="btn-archive" style="margin-top:10px;" onclick="limparArquivoGeral()">LIMPAR TODO O ARQUIVO MORTOS</button>
+            </div>
+        </div>
+
+        <div class="footer-brand">
+            &copy; 2026 FJ Tech - Soluções Moçambique<br>
+            <span style="font-size:10px; opacity:0.7;">Desenvolvido por Felicio</span>
+        </div>
+    </div>
+
+    <script>
+        let inventory = JSON.parse(localStorage.getItem('fj_inv')) || [];
+        let totalCash = parseFloat(localStorage.getItem('fj_cash')) || 0;
+        let logs = JSON.parse(localStorage.getItem('fj_logs')) || [];
+        let archive = JSON.parse(localStorage.getItem('fj_archive')) || [];
+
+        function autenticar() {
+            const p = document.getElementById('passInput').value;
+            if(p === "9999") start('patrao');
+            else if(p === "0000") start('vendedor');
+            else alert("Senha de Moçambique inválida!");
+        }
+
+        function start(modo) {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+            document.getElementById('patraoView').style.display = modo === 'patrao' ? 'block' : 'none';
+            document.getElementById('vendedorView').style.display = modo === 'vendedor' ? 'block' : 'none';
+            document.getElementById('labelModo').innerText = modo === 'patrao' ? "MODO PATRÃO" : "MODO VENDEDOR";
+            render();
+        }
+
+        function addStock() {
+            const n = document.getElementById('pNome').value.trim().toUpperCase();
+            const q = parseInt(document.getElementById('pQtd').value);
+            const pr = parseFloat(document.getElementById('pPreco').value);
+            if(n && q > 0) {
+                let i = inventory.find(x => x.nome === n);
+                if(i) { i.qtd += q; i.preco = pr; }
+                else { inventory.push({ id: Date.now(), nome: n, qtd: q, preco: pr }); }
+                logs.unshift({ t: 'IN', m: `ENTRADA: ${q}x ${n}`, d: new Date().toLocaleString() });
+                save();
+                ["pNome", "pQtd", "pPreco"].forEach(x => document.getElementById(x).value = '');
+            }
+        }
+
+        function vender(id, nome, preco) {
+            inventory = inventory.map(i => {
+                if(i.id === id && i.qtd > 0) {
+                    totalCash += preco;
+                    logs.unshift({ t: 'OUT', m: `VENDA: ${nome}`, d: new Date().toLocaleTimeString(), val: preco });
+                    return { ...i, qtd: i.qtd - 1 };
+                }
+                return i;
+            });
+            save();
+        }
+
+        function zerarCaixaPatrao() {
+            if(confirm("CONFIRMAÇÃO DO PATRÃO: Deseja fechar o dia e mandar as vendas para o ARQUIVO GERAL? O caixa do vendedor voltará a zero.")) {
+                const vendasHoje = logs.filter(l => l.t === 'OUT');
+                archive = [...vendasHoje, ...archive];
+                
+                totalCash = 0;
+                logs = logs.filter(l => l.t === 'IN'); 
+                save();
+                alert("Dia encerrado e arquivado!");
+            }
+        }
+
+        function limparArquivoGeral() {
+            if(confirm("⚠️ AVISO: Isto apagará TODO o histórico acumulado de meses anteriores. Continuar?")) {
+                archive = [];
+                save();
+            }
+        }
+
+        function fecharTurno() {
+            let r = `*RELATÓRIO FJ.SOFTWARE*\nTotal: ${totalCash.toFixed(2)} MT\n\n`;
+            logs.filter(l => l.t === 'OUT').forEach(l => r += `• ${l.m} [${l.d}]\n`);
+            window.open("https://wa.me/?text=" + encodeURIComponent(r));
+            setTimeout(() => { if(confirm("Deseja zerar as vendas e o caixa agora?")) zerarCaixaPatrao(); }, 3500);
+        }
+
+        function save() {
+            localStorage.setItem('fj_inv', JSON.stringify(inventory));
+            localStorage.setItem('fj_cash', totalCash.toString());
+            localStorage.setItem('fj_logs', JSON.stringify(logs));
+            localStorage.setItem('fj_archive', JSON.stringify(archive));
+            render();
+        }
+
+        function render() {
+            document.getElementById('cashDisp').innerText = totalCash.toFixed(2) + " MT";
+            const vL = document.getElementById('vendasLista');
+            const eL = document.getElementById('editLista');
+            const lL = document.getElementById('logsView');
+            const aV = document.getElementById('archiveView');
+            vL.innerHTML = ''; eL.innerHTML = ''; lL.innerHTML = ''; aV.innerHTML = '';
+
+            inventory.forEach(i => {
+                vL.innerHTML += `<div class="product-item"><span><b>${i.nome}</b><br><small>${i.preco} MT</small></span><span>${i.qtd} <button onclick="vender(${i.id},'${i.nome}',${i.preco})" style="width:60px; height:50px; margin-left:10px; border-radius:12px; background:#ecfdf5; color:#10b981; border:1px solid #d1fae5; font-size:24px;">🛒</button></span></div>`;
+                eL.innerHTML += `<div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #eee; font-size:12px;"><span>${i.nome} (${i.qtd})</span> <button onclick="delI(${i.id})" style="color:red; background:none; border:none; font-weight:bold; font-size:10px;">APAGAR</button></div>`;
+            });
+
+            logs.forEach(l => {
+                const color = l.t === 'IN' ? 'green' : '#1e293b';
+                lL.innerHTML += `<div style="padding:6px 0; border-bottom:1px solid #eee; font-size:10px; color:${color};"><b>${l.m}</b> - ${l.d}</div>`;
+            });
+
+            archive.forEach(a => {
+                aV.innerHTML += `<div style="padding:5px 0; border-bottom:1px solid #ddd; font-size:10px; color:#92400e;">📜 ${a.m} | ${a.d} (${a.val?a.val:0} MT)</div>`;
+            });
+        }
+
+        function delI(id) { if(confirm("Apagar produto definitivamente do stock?")) { inventory = inventory.filter(i => i.id !== id); save(); } }
+    </script>
+</body>
+</html>
